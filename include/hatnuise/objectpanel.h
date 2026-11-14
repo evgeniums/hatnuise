@@ -21,6 +21,7 @@
 
 #include <map>
 #include <memory>
+#include <type_traits>
 
 #include <QPointer>
 #include <QDateTime>
@@ -220,6 +221,21 @@ class HATN_UISE_EXPORT ObjectPanel : public AbstractObjectPanel
         }
 };
 
+namespace detail {
+
+//! True for a field that holds a nested unit: it has no panel widget and cannot be set from a QVariant.
+template <typename Field, typename=void>
+struct IsUnitField : std::false_type
+{
+};
+
+template <typename Field>
+struct IsUnitField<Field,std::void_t<typename Field::isUnitType>> : std::bool_constant<Field::isUnitType::value>
+{
+};
+
+}
+
 class HATN_UISE_EXPORT ObjectPanelHelper
 {
     public:
@@ -399,9 +415,9 @@ class HATN_UISE_EXPORT ObjectPanelHelper
         template <typename ObjectField>
         static void getField(const Field& field, ObjectField& objField)
         {
-            if constexpr (std::decay_t<ObjectField>::isRepeatedType::value)
+            if constexpr (std::decay_t<ObjectField>::isRepeatedType::value || detail::IsUnitField<std::decay_t<ObjectField>>::value)
             {
-                // skip repeated fields
+                // skip repeated fields and fields that hold a nested unit
             }
             else
             {
