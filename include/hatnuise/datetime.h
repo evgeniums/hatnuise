@@ -22,6 +22,7 @@
 #include <QDateTime>
 
 #include <hatn/common/datetime.h>
+#include <hatn/common/clockoffset.h>
 #include <hatnuise/hatnuise.h>
 
 HATN_UISE_NAMESPACE_BEGIN
@@ -34,7 +35,8 @@ struct dtToLocalQDtT
         {
             return QDateTime{};
         }
-        auto utcDt=QDateTime::fromSecsSinceEpoch(dt.toEpoch());
+        // the time as the clock of the device showed it at that moment, see hatn/common/clockoffset.h
+        auto utcDt=QDateTime::fromSecsSinceEpoch(HATN_COMMON_NAMESPACE::toDeviceFrame(dt).toEpoch());
         auto localDt=utcDt.toLocalTime();
         return localDt;
     }

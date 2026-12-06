@@ -29,6 +29,7 @@
 #include <QTime>
 #include <QTimeZone>
 
+#include <hatn/common/clockoffset.h>
 #include <hatn/dataunit/tags.h>
 #include <hatn/db/update.h>
 
@@ -300,7 +301,8 @@ class HATN_UISE_EXPORT ObjectPanelHelper
                     QDateTime dt;
                     const auto& fdt=objField.value();
                     QTimeZone tz(fdt.timezoneSeconds());
-                    dt.setMSecsSinceEpoch(fdt.toEpochMs());
+                    // shown in the frame of the device clock; the write-back below undoes it
+                    dt.setMSecsSinceEpoch(HATN_COMMON_NAMESPACE::toDeviceFrame(fdt).toEpochMs());
                     return dt;
                 }
                 else if constexpr (ObjectField::typeId==HATN_DATAUNIT_NAMESPACE::ValueType::Time)
@@ -357,7 +359,9 @@ class HATN_UISE_EXPORT ObjectPanelHelper
             {
                 auto v=value.toDateTime();
                 v=v.toUTC();
-                auto dt=HATN_COMMON_NAMESPACE::DateTime::fromEpochMs(v.toMSecsSinceEpoch());
+                auto dt=HATN_COMMON_NAMESPACE::fromDeviceFrame(
+                    HATN_COMMON_NAMESPACE::DateTime::fromEpochMs(v.toMSecsSinceEpoch())
+                );
                 return dt;
             }
             else if constexpr (ObjectField::typeId==HATN_DATAUNIT_NAMESPACE::ValueType::Time)
