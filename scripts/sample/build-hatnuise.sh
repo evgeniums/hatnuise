@@ -14,7 +14,7 @@ fi
 export build_workers=14
 export QT_HOME=/opt/homebrew
 export deps_universal_root=$HOME/projects/hatn/deps
-export boost_version=1.87.0
+export boost_version=1.91.0
 export hatn_src=$HOME/projects/hatn/hatn
 export uise_src=$HOME/projects/uise/uise-desktop
 export project_working_dir=$HOME/projects/uise/builds/hatnuise
